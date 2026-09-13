@@ -23,23 +23,24 @@
         }
         h1 { text-align: center; color: #ffd700; margin-bottom: 20px; }
         .tabs {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 10px;
             margin-bottom: 20px;
-            flex-wrap: wrap;
         }
         .tabs button {
-            flex: 1;
-            padding: 12px;
+            padding: 12px 8px;
             background: #2a2a4a;
             border: none;
             border-radius: 8px;
             color: #aaa;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
             cursor: pointer;
             transition: 0.2s;
-            min-width: 120px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .tabs button.active { background: #ffd700; color: #1a1a2e; }
         .tab-content { display: none; }
@@ -129,7 +130,9 @@
             width: 300px; height: 640px; border: none; border-radius: 22px; background: #0f0f1f;
             box-shadow: 0 0 0 7px #0a0a1a, 0 0 30px rgba(0,0,0,0.6); display: block;
         }
-        .design-live-fields { flex: 1 1 280px; min-width: 260px; }
+        .design-live-fields { flex: 1 1 280px; min-width: 260px; max-height: 640px; overflow-y: auto; padding-right: 6px; }
+        .color-group-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #6c5ce7; font-weight: bold; margin: 18px 0 4px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; }
+        .color-group-title:first-child { margin-top: 0; border-top: none; padding-top: 0; }
         @media (max-width: 700px) { .design-live-preview { width: 100%; max-width: 340px; margin: 0 auto; } .design-live-preview-wrap { width: 100%; } }
         .color-field.color-field-highlight { animation: colorFieldPulse 1.2s ease; border-radius: 10px; }
         @keyframes colorFieldPulse { 0% { background: rgba(108,92,231,0.35); } 100% { background: transparent; } }
@@ -139,6 +142,13 @@
         .mygame-card-meta { font-size: 12px; color: #999; }
         .mygame-card-actions { display: flex; gap: 8px; flex: 0 0 auto; }
         .mygame-empty { color: #999; text-align: center; padding: 30px 0; }
+        .sound-row { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; flex-wrap: wrap; }
+        .sound-row-label { flex: 1 1 200px; font-weight: bold; }
+        .sound-row-preview { background: #6c5ce7; border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 14px; flex: 0 0 auto; }
+        .sound-row-preview:hover { background: #5b4bd6; }
+        .sound-row-file { flex: 1 1 220px; }
+        .sound-row-status { font-size: 12px; color: #2ecc71; flex: 0 0 auto; }
+        .sound-row-remove { background: #e94560; border: none; color: #fff; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; flex: 0 0 auto; display: none; }
         .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; align-items: center; justify-content: center; padding: 20px; }
         .modal-overlay.open { display: flex; }
         .modal-box { background: #1a1a2e; border-radius: 16px; padding: 26px; max-width: 420px; width: 100%; text-align: center; }
@@ -172,6 +182,7 @@
         <button data-tab="ads">Реклама (РСЯ)</button>
         <button data-tab="preview">Предпросмотр</button>
         <button data-tab="apk">📦 APK</button>
+        <button data-tab="sounds">🔊 Звуки</button>
     </div>
 
     <!-- Вкладка "Мои игры" -->
@@ -271,15 +282,42 @@
                     <iframe id="designPreviewFrame" class="design-live-preview"></iframe>
                 </div>
                 <div class="design-live-fields">
+                    <div class="color-group-title">Общее</div>
                     <div class="color-field" data-target="bgColor" data-label="Цвет фона игры" data-default="#0f0f1f"></div>
                     <div class="color-field" data-target="cardColor" data-label="Цвет карточек (контейнера)" data-default="#1a1a2e"></div>
-                    <div class="color-field" data-target="btnColor" data-label="Цвет кнопок (основной)" data-default="#ffd700"></div>
-                    <div class="color-field" data-target="btnTextColor" data-label="Цвет текста на кнопках" data-default="#1a1a2e"></div>
-                    <div class="color-field" data-target="textColor" data-label="Цвет текста (заголовки)" data-default="#ffffff"></div>
+                    <div class="color-field" data-target="textColor" data-label="Цвет текста (заголовки, сообщения)" data-default="#ffffff"></div>
+
+                    <div class="color-group-title">Плашка «Уровень»</div>
+                    <div class="color-field" data-target="levelPillColor" data-label="Цвет плашки «Уровень»" data-default="#2ecc71"></div>
+                    <div class="color-field" data-target="levelPillTextColor" data-label="Цвет текста плашки «Уровень»" data-default="#ffffff"></div>
+
+                    <div class="color-group-title">Плашка «Монеты»</div>
+                    <div class="color-field" data-target="coinsPillColor" data-label="Цвет плашки «Монеты»" data-default="#2ecc71"></div>
+                    <div class="color-field" data-target="coinsPillTextColor" data-label="Цвет текста плашки «Монеты»" data-default="#ffffff"></div>
+
+                    <div class="color-group-title">Буквы для ответа</div>
                     <div class="color-field" data-target="letterBtnColor" data-label="Цвет кнопок букв" data-default="#2a2a4a"></div>
                     <div class="color-field" data-target="letterTextColor" data-label="Цвет текста на буквах" data-default="#ffffff"></div>
-                    <div class="color-field" data-target="pillColor" data-label="Цвет плашек «Уровень» и «Монеты»" data-default="#2ecc71"></div>
-                    <div class="color-field" data-target="pillTextColor" data-label="Цвет текста на плашках" data-default="#ffffff"></div>
+
+                    <div class="color-group-title">Слоты ответа</div>
+                    <div class="color-field" data-target="answerSlotColor" data-label="Цвет линии под буквой ответа" data-default="#ffd700"></div>
+
+                    <div class="color-group-title">Кнопка «Помощь друга»</div>
+                    <div class="color-field" data-target="helpBtnColor" data-label="Цвет кнопки «Помощь друга»" data-default="#ffd700"></div>
+                    <div class="color-field" data-target="helpBtnTextColor" data-label="Цвет текста «Помощь друга»" data-default="#1a1a2e"></div>
+
+                    <div class="color-group-title">Кнопка «Подсказки»</div>
+                    <div class="color-field" data-target="hintsBtnColor" data-label="Цвет кнопки «Подсказки»" data-default="#2ecc71"></div>
+                    <div class="color-field" data-target="hintsBtnTextColor" data-label="Цвет текста «Подсказки»" data-default="#ffffff"></div>
+
+                    <div class="color-group-title">Кнопка «Загрузить ещё уровни»</div>
+                    <div class="color-field" data-target="loadMoreBtnColor" data-label="Цвет кнопки загрузки уровней" data-default="#ffd700"></div>
+                    <div class="color-field" data-target="loadMoreBtnTextColor" data-label="Цвет текста кнопки загрузки" data-default="#1a1a2e"></div>
+
+                    <div class="color-group-title">Кнопка покупки монет</div>
+                    <div class="color-field" data-target="coinBuyBtnColor" data-label="Цвет кнопки покупки монет" data-default="#ffd700"></div>
+                    <div class="color-field" data-target="coinBuyBtnTextColor" data-label="Цвет цены на кнопке покупки" data-default="#1a1a2e"></div>
+
                     <div class="checkbox-group">
                         <input type="checkbox" id="useCustomColors" checked>
                         <label for="useCustomColors">Применить кастомные цвета в экспорте</label>
@@ -368,14 +406,26 @@
         </div>
     </div>
 
-    <!-- Вкладка рекламы (РСЯ) -->
+    <!-- Вкладка рекламы -->
     <div id="tab-ads" class="tab-content">
         <div class="design-panel">
-            <h3>Реклама РСЯ (Рекламная сеть Яндекса)</h3>
-            <p style="background:rgba(255,215,0,0.1); border-radius:8px; padding:10px 14px; color:#ffd700; font-size:13px;">💡 РСЯ — реклама именно платформы Яндекс Игры. Для ВК Плей / Google Play / APK эту галочку стоит оставить выключенной — в игру не попадёт ни один Yandex-скрипт.</p>
+            <h3>🎮 Реклама на платформе Яндекс Игры (рекомендуется)</h3>
+            <p style="background:rgba(46,204,113,0.12); border-radius:8px; padding:10px 14px; color:#2ecc71; font-size:13px;">✅ Это то, что вам скорее всего и нужно. Если вы загружаете игру именно на games.yandex.ru — эта реклама встроена в саму платформу: никаких ID баннеров указывать не надо, всё показывает и оплачивает сам Яндекс. Именно поэтому раньше у вас всё работало без единого поля с ID.</p>
+            <div class="checkbox-group">
+                <input type="checkbox" id="platformAdsEnabled">
+                <label for="platformAdsEnabled">Показывать полноэкранную рекламу через платформу Яндекс Игры</label>
+            </div>
+            <div class="form-group">
+                <label>Показывать рекламу каждые N уровней</label>
+                <input type="number" id="platformAdsInterstitialEvery" value="3" min="1">
+            </div>
+        </div>
+        <div class="design-panel">
+            <h3>🌐 Реклама РСЯ для обычного сайта</h3>
+            <p style="background:rgba(255,215,0,0.1); border-radius:8px; padding:10px 14px; color:#ffd700; font-size:13px;">⚠️ Это другая, отдельная система — Рекламная сеть Яндекса для ОБЫЧНЫХ САЙТОВ (не для games.yandex.ru). Она нужна, только если вы выкладываете игру как страницу на своём сайте с собственным доменом, зарегистрированным в кабинете Яндекс.Директ. Для игр внутри Яндекс Игр эта реклама не нужна — используйте блок выше. Для ВК Плей / Google Play / APK оставьте эту галочку выключенной.</p>
             <div class="checkbox-group">
                 <input type="checkbox" id="adsEnabled">
-                <label for="adsEnabled">Включить рекламу в экспортируемой игре</label>
+                <label for="adsEnabled">Включить рекламу РСЯ в экспортируемой игре</label>
             </div>
             <div class="form-row">
                 <div class="form-group">
@@ -392,8 +442,8 @@
                 </div>
             </div>
             <p style="color:#aaa; font-size:14px; line-height:1.5;">
-                ⚠️ Block ID берутся из личного кабинета Яндекс.Директ (раздел «Монетизация сайта» / РСЯ) после того, как вы зарегистрируете там свою площадку.
-                Реклама РСЯ работает только когда игра открыта по адресу настоящего сайта (http/https), а не как локальный файл — перед экспортом загрузите готовый HTML на хостинг и укажите его в кабинете Яндекса. Полноэкранный блок — необязателен, оставьте поле пустым, если он не нужен.
+                ⚠️ Block ID берутся из личного кабинета Яндекс.Директ (раздел «Монетизация сайта» / РСЯ) после того, как вы зарегистрируете там свою площадку — свой домен, не games.yandex.ru.
+                Без указанных Block ID реклама РСЯ показываться не будет — пустое поле означает «эта реклама отключена». Реклама РСЯ работает только когда игра открыта по адресу настоящего сайта (http/https), а не как локальный файл — перед экспортом загрузите готовый HTML на хостинг и укажите его в кабинете Яндекса. Полноэкранный блок — необязателен, оставьте поле пустым, если он не нужен.
             </p>
         </div>
     </div>
@@ -443,6 +493,16 @@ cd android
         </div>
     </div>
 
+    <!-- Вкладка звуков -->
+    <div id="tab-sounds" class="tab-content">
+        <div class="design-panel">
+            <h3>🔊 Звуки игры</h3>
+            <p style="color:#aaa; font-size:13px; margin-bottom:14px;">Для каждого действия уже подобран свой сгенерированный звук — нажмите ▶ чтобы прослушать. Если хотите свой звук — загрузите файл (mp3/wav/ogg), он заменит сгенерированный именно для этого действия.</p>
+            <p style="color:#f5a623; font-size:12px; margin-bottom:14px;">⚠️ Используйте короткие файлы (до пары секунд, до ~200 КБ каждый) — звуки сохраняются прямо внутри проекта и итогового HTML игры, большие файлы заметно увеличат размер игры.</p>
+            <div id="soundsList"></div>
+        </div>
+    </div>
+
     <div class="footer">
         ⚡ При использовании подгрузки уровней из JSON, картинки должны быть доступны по прямым ссылкам.
     </div>
@@ -460,17 +520,134 @@ let coinPackages = [];
 let splashImageDataUrl = null;
 let currentProjectId = null;
 let languageChosen = false;
+let customSounds = {};
+
+// ============================================================
+// 2f. Звуки
+// ============================================================
+const SOUND_ACTIONS = [
+    { key: 'letterClick', label: 'Выбор буквы' },
+    { key: 'letterRemove', label: 'Удаление буквы' },
+    { key: 'correct', label: 'Уровень пройден' },
+    { key: 'wrong', label: 'Неправильное слово' },
+    { key: 'hint', label: 'Использование подсказки' },
+    { key: 'newLevel', label: 'Начало нового уровня' },
+    { key: 'menuOpen', label: 'Открытие меню/окна' },
+    { key: 'coinPurchase', label: 'Покупка монет' },
+    { key: 'gameOver', label: 'Прохождение всей игры' }
+];
+
+let previewAudioCtx = null;
+function previewTone(freq, duration, type, volume) {
+    if (!previewAudioCtx) previewAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (previewAudioCtx.state === 'suspended') previewAudioCtx.resume();
+    const osc = previewAudioCtx.createOscillator();
+    const gain = previewAudioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, previewAudioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, previewAudioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(previewAudioCtx.destination);
+    osc.start(previewAudioCtx.currentTime);
+    osc.stop(previewAudioCtx.currentTime + duration);
+}
+
+function playPreview(key) {
+    if (customSounds[key]) {
+        const audio = new Audio(customSounds[key]);
+        audio.play().catch(() => {});
+        return;
+    }
+    switch (key) {
+        case 'letterClick': previewTone(700, 0.06, 'square', 0.15); break;
+        case 'letterRemove': previewTone(400, 0.08, 'square', 0.12); break;
+        case 'correct':
+            previewTone(523, 0.15, 'sine', 0.3);
+            setTimeout(() => previewTone(659, 0.15, 'sine', 0.3), 150);
+            setTimeout(() => previewTone(784, 0.2, 'sine', 0.3), 300);
+            break;
+        case 'wrong': previewTone(300, 0.25, 'sawtooth', 0.2); break;
+        case 'hint': previewTone(600, 0.1, 'sine', 0.2); break;
+        case 'newLevel':
+            previewTone(440, 0.1, 'sine', 0.2);
+            setTimeout(() => previewTone(554, 0.15, 'sine', 0.2), 100);
+            break;
+        case 'menuOpen': previewTone(800, 0.05, 'sine', 0.1); break;
+        case 'coinPurchase':
+            previewTone(880, 0.08, 'sine', 0.25);
+            setTimeout(() => previewTone(1046, 0.08, 'sine', 0.25), 80);
+            setTimeout(() => previewTone(1318, 0.12, 'sine', 0.25), 160);
+            break;
+        case 'gameOver':
+            previewTone(523, 0.2, 'sine', 0.3);
+            previewTone(659, 0.2, 'sine', 0.3);
+            previewTone(784, 0.3, 'sine', 0.3);
+            break;
+    }
+}
+
+function renderSoundsList() {
+    const container = document.getElementById('soundsList');
+    if (!container) return;
+    container.innerHTML = '';
+    SOUND_ACTIONS.forEach(action => {
+        const row = document.createElement('div');
+        row.className = 'sound-row';
+        const hasCustom = !!customSounds[action.key];
+        row.innerHTML =
+            '<button type="button" class="sound-row-preview" data-key="' + action.key + '">▶</button>' +
+            '<span class="sound-row-label">' + action.label + '</span>' +
+            '<span class="sound-row-status" data-status="' + action.key + '" style="display:' + (hasCustom ? 'inline' : 'none') + ';">✓ свой звук загружен</span>' +
+            '<input type="file" accept="audio/*" class="sound-row-file" data-key="' + action.key + '">' +
+            '<button type="button" class="sound-row-remove" data-key="' + action.key + '" style="display:' + (hasCustom ? 'inline-block' : 'none') + ';">✕ Убрать</button>';
+        container.appendChild(row);
+    });
+    container.querySelectorAll('.sound-row-preview').forEach(btn => {
+        btn.addEventListener('click', () => playPreview(btn.dataset.key));
+    });
+    container.querySelectorAll('.sound-row-file').forEach(input => {
+        input.addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            const key = this.dataset.key;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                customSounds[key] = ev.target.result;
+                saveProjectToStorage();
+                renderSoundsList();
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+    container.querySelectorAll('.sound-row-remove').forEach(btn => {
+        btn.addEventListener('click', () => {
+            delete customSounds[btn.dataset.key];
+            saveProjectToStorage();
+            renderSoundsList();
+        });
+    });
+}
 
 const defaultColors = {
     bgColor: '#0f0f1f',
     cardColor: '#1a1a2e',
-    btnColor: '#ffd700',
-    btnTextColor: '#1a1a2e',
     textColor: '#ffffff',
     letterBtnColor: '#2a2a4a',
     letterTextColor: '#ffffff',
-    pillColor: '#2ecc71',
-    pillTextColor: '#ffffff'
+    answerSlotColor: '#ffd700',
+    levelPillColor: '#2ecc71',
+    levelPillTextColor: '#ffffff',
+    coinsPillColor: '#2ecc71',
+    coinsPillTextColor: '#ffffff',
+    helpBtnColor: '#ffd700',
+    helpBtnTextColor: '#1a1a2e',
+    hintsBtnColor: '#2ecc71',
+    hintsBtnTextColor: '#ffffff',
+    loadMoreBtnColor: '#ffd700',
+    loadMoreBtnTextColor: '#1a1a2e',
+    coinBuyBtnColor: '#ffd700',
+    coinBuyBtnTextColor: '#1a1a2e'
 };
 
 function loadProjectFromStorage() {
@@ -495,6 +672,7 @@ function buildProjectData() {
         splashImageDataUrl: typeof splashImageDataUrl !== 'undefined' ? splashImageDataUrl : null,
         creatorInfo: document.getElementById('creatorInfo') ? document.getElementById('creatorInfo').value.trim() : '',
         gameAboutText: document.getElementById('gameAboutText') ? document.getElementById('gameAboutText').value.trim() : '',
+        customSounds: customSounds,
         costRevealLetter: parseInt(document.getElementById('costRevealLetter').value) || 20,
         costRemoveExtra: parseInt(document.getElementById('costRemoveExtra').value) || 30,
         costShowAnswer: parseInt(document.getElementById('costShowAnswer').value) || 50,
@@ -505,6 +683,8 @@ function buildProjectData() {
         baseLevelsCount: parseInt(document.getElementById('baseLevelsCount').value) || 100,
         batchSize: parseInt(document.getElementById('batchSize').value) || 50,
         autoLoadMore: document.getElementById('autoLoadMore').checked,
+        platformAdsEnabled: document.getElementById('platformAdsEnabled').checked,
+        platformAdsInterstitialEvery: parseInt(document.getElementById('platformAdsInterstitialEvery').value) || 3,
         adsEnabled: document.getElementById('adsEnabled').checked,
         adsBannerBlockId: document.getElementById('adsBannerBlockId').value.trim(),
         adsInterstitialBlockId: document.getElementById('adsInterstitialBlockId').value.trim(),
@@ -534,6 +714,8 @@ function applyProjectData(data) {
     }
     if (document.getElementById('creatorInfo')) document.getElementById('creatorInfo').value = data.creatorInfo || '';
     if (document.getElementById('gameAboutText')) document.getElementById('gameAboutText').value = data.gameAboutText || '';
+    customSounds = data.customSounds || {};
+    renderSoundsList();
     document.getElementById('costRevealLetter').value = data.costRevealLetter || 20;
     document.getElementById('costRemoveExtra').value = data.costRemoveExtra || 30;
     document.getElementById('costShowAnswer').value = data.costShowAnswer || 50;
@@ -544,6 +726,8 @@ function applyProjectData(data) {
     document.getElementById('baseLevelsCount').value = data.baseLevelsCount || 100;
     document.getElementById('batchSize').value = data.batchSize || 50;
     document.getElementById('autoLoadMore').checked = data.autoLoadMore !== undefined ? data.autoLoadMore : true;
+    document.getElementById('platformAdsEnabled').checked = data.platformAdsEnabled !== undefined ? data.platformAdsEnabled : false;
+    document.getElementById('platformAdsInterstitialEvery').value = data.platformAdsInterstitialEvery || 3;
     document.getElementById('adsEnabled').checked = data.adsEnabled !== undefined ? data.adsEnabled : false;
     document.getElementById('adsBannerBlockId').value = data.adsBannerBlockId || '';
     document.getElementById('adsInterstitialBlockId').value = data.adsInterstitialBlockId || '';
@@ -1114,7 +1298,7 @@ function setColorValue(targetId, hex, updateNative = true) {
 buildColorFields();
 
 
-document.querySelectorAll('#bgColor, #cardColor, #btnColor, #btnTextColor, #textColor, #letterBtnColor, #letterTextColor, #useCustomColors').forEach(el => {
+document.querySelectorAll('#bgColor, #cardColor, #textColor, #letterBtnColor, #letterTextColor, #answerSlotColor, #levelPillColor, #levelPillTextColor, #coinsPillColor, #coinsPillTextColor, #helpBtnColor, #helpBtnTextColor, #hintsBtnColor, #hintsBtnTextColor, #loadMoreBtnColor, #loadMoreBtnTextColor, #coinBuyBtnColor, #coinBuyBtnTextColor, #useCustomColors').forEach(el => {
     el.addEventListener('input', saveProjectToStorage);
     el.addEventListener('change', saveProjectToStorage);
 });
@@ -1134,11 +1318,14 @@ function generateGameHTML(options) {
     const baseLevelsCount = parseInt(document.getElementById('baseLevelsCount').value) || 100;
     const batchSize = parseInt(document.getElementById('batchSize').value) || 50;
     const autoLoadMore = document.getElementById('autoLoadMore').checked;
+    const platformAdsEnabled = document.getElementById('platformAdsEnabled').checked;
+    const platformAdsInterstitialEvery = parseInt(document.getElementById('platformAdsInterstitialEvery').value) || 3;
     const adsEnabled = document.getElementById('adsEnabled').checked;
     const adsBannerBlockId = document.getElementById('adsBannerBlockId').value.trim();
     const adsInterstitialBlockId = document.getElementById('adsInterstitialBlockId').value.trim();
     const adsInterstitialEvery = parseInt(document.getElementById('adsInterstitialEvery').value) || 3;
     const coinShopEnabled = document.getElementById('coinShopEnabled').checked && coinPackages.length > 0;
+    const needsYandexSDK = coinShopEnabled || platformAdsEnabled;
     const safeCoinPackages = coinPackages.slice(0, 6).filter(p => p.id && p.coins > 0);
     const gameLang = (document.getElementById('gameLang') && document.getElementById('gameLang').value) || 'ru';
     const gameTitle = (document.getElementById('gameTitle') && document.getElementById('gameTitle').value.trim()) || (gameLang === 'en' ? 'Quiz' : 'Викторина');
@@ -1195,13 +1382,22 @@ function generateGameHTML(options) {
     const useCustom = document.getElementById('useCustomColors').checked;
     const bgColor = useCustom ? document.getElementById('bgColor').value : defaultColors.bgColor;
     const cardColor = useCustom ? document.getElementById('cardColor').value : defaultColors.cardColor;
-    const btnColor = useCustom ? document.getElementById('btnColor').value : defaultColors.btnColor;
-    const btnTextColor = useCustom ? document.getElementById('btnTextColor').value : defaultColors.btnTextColor;
     const textColor = useCustom ? document.getElementById('textColor').value : defaultColors.textColor;
     const letterBtnColor = useCustom ? document.getElementById('letterBtnColor').value : defaultColors.letterBtnColor;
     const letterTextColor = useCustom ? document.getElementById('letterTextColor').value : defaultColors.letterTextColor;
-    const pillColor = useCustom ? document.getElementById('pillColor').value : defaultColors.pillColor;
-    const pillTextColor = useCustom ? document.getElementById('pillTextColor').value : defaultColors.pillTextColor;
+    const answerSlotColor = useCustom ? document.getElementById('answerSlotColor').value : defaultColors.answerSlotColor;
+    const levelPillColor = useCustom ? document.getElementById('levelPillColor').value : defaultColors.levelPillColor;
+    const levelPillTextColor = useCustom ? document.getElementById('levelPillTextColor').value : defaultColors.levelPillTextColor;
+    const coinsPillColor = useCustom ? document.getElementById('coinsPillColor').value : defaultColors.coinsPillColor;
+    const coinsPillTextColor = useCustom ? document.getElementById('coinsPillTextColor').value : defaultColors.coinsPillTextColor;
+    const helpBtnColor = useCustom ? document.getElementById('helpBtnColor').value : defaultColors.helpBtnColor;
+    const helpBtnTextColor = useCustom ? document.getElementById('helpBtnTextColor').value : defaultColors.helpBtnTextColor;
+    const hintsBtnColor = useCustom ? document.getElementById('hintsBtnColor').value : defaultColors.hintsBtnColor;
+    const hintsBtnTextColor = useCustom ? document.getElementById('hintsBtnTextColor').value : defaultColors.hintsBtnTextColor;
+    const loadMoreBtnColor = useCustom ? document.getElementById('loadMoreBtnColor').value : defaultColors.loadMoreBtnColor;
+    const loadMoreBtnTextColor = useCustom ? document.getElementById('loadMoreBtnTextColor').value : defaultColors.loadMoreBtnTextColor;
+    const coinBuyBtnColor = useCustom ? document.getElementById('coinBuyBtnColor').value : defaultColors.coinBuyBtnColor;
+    const coinBuyBtnTextColor = useCustom ? document.getElementById('coinBuyBtnTextColor').value : defaultColors.coinBuyBtnTextColor;
 
     // Новая иконка монетки (инлайн SVG, используется в шапке и в окне подсказок)
     const COIN_ICON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px;"><defs><radialGradient id="coinGrad" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fff6cf"/><stop offset="45%" stop-color="#ffd23f"/><stop offset="100%" stop-color="#e8960a"/></radialGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#coinGrad)" stroke="#b8760a" stroke-width="1.2"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#fff3c4" stroke-width="1" opacity="0.6"/><text x="12" y="16.2" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#a5670a" font-family="Arial, sans-serif">$</text></svg>';
@@ -1242,10 +1438,10 @@ function generateGameHTML(options) {
     htmlLines.push('.header { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; font-size: clamp(14px, 4vw, 16px); color: ' + textColor + '; }');
     htmlLines.push('.icon-btn { background: transparent; border: none; color: ' + textColor + '; font-size: 24px; cursor: pointer; padding: 4px 8px; line-height: 1; border-radius: 8px; }');
     htmlLines.push('.icon-btn:active { background: rgba(255,255,255,0.1); }');
-    htmlLines.push('.level-pill { background: ' + pillColor + '; color: ' + pillTextColor + '; border: none; padding: 8px 16px; border-radius: 30px; font-weight: bold; font-size: clamp(13px, 3.6vw, 15px); cursor: pointer; white-space: nowrap; }');
+    htmlLines.push('.level-pill { background: ' + levelPillColor + '; color: ' + levelPillTextColor + '; border: none; padding: 8px 16px; border-radius: 30px; font-weight: bold; font-size: clamp(13px, 3.6vw, 15px); cursor: pointer; white-space: nowrap; }');
     htmlLines.push('.level-pill:active { transform: translateY(2px); }');
     htmlLines.push('.header-spacer { flex: 1 1 auto; }');
-    htmlLines.push('.coins-pill { background: ' + pillColor + '; color: ' + pillTextColor + '; padding: 6px 14px 6px 10px; border-radius: 30px; font-weight: bold; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: clamp(14px, 4vw, 16px); border: none; cursor: pointer; font-family: inherit; }');
+    htmlLines.push('.coins-pill { background: ' + coinsPillColor + '; color: ' + coinsPillTextColor + '; padding: 6px 14px 6px 10px; border-radius: 30px; font-weight: bold; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: clamp(14px, 4vw, 16px); border: none; cursor: pointer; font-family: inherit; }');
     htmlLines.push('.coin-icon { display: inline-flex; }');
     htmlLines.push('.coin-icon svg { display: block; }');
     htmlLines.push('.question-block { text-align: center; margin-bottom: 10px; }');
@@ -1259,7 +1455,7 @@ function generateGameHTML(options) {
     htmlLines.push('.letter-btn.used { opacity: 0.3; pointer-events: none; }');
     htmlLines.push('.letter-btn.correct { background: #27ae60; }');
     htmlLines.push('.answer-display { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 10px 0; min-height: 44px; }');
-    htmlLines.push('.answer-slot { width: clamp(26px, 8vw, 36px); height: clamp(34px, 10vw, 44px); border: none; border-bottom: 3px solid ' + btnColor + '; background: rgba(255,255,255,0.05); border-radius: 6px 6px 0 0; display: inline-flex; justify-content: center; align-items: center; font-size: clamp(20px, 6vw, 28px); font-weight: bold; font-family: inherit; color: ' + textColor + '; cursor: pointer; transition: 0.15s; padding: 0; }');
+    htmlLines.push('.answer-slot { width: clamp(26px, 8vw, 36px); height: clamp(34px, 10vw, 44px); border: none; border-bottom: 3px solid ' + answerSlotColor + '; background: rgba(255,255,255,0.05); border-radius: 6px 6px 0 0; display: inline-flex; justify-content: center; align-items: center; font-size: clamp(20px, 6vw, 28px); font-weight: bold; font-family: inherit; color: ' + textColor + '; cursor: pointer; transition: 0.15s; padding: 0; }');
     htmlLines.push('.answer-slot.filled { background: rgba(255,255,255,0.1); }');
     htmlLines.push('.answer-slot.correct { border-color: #2ecc71; color: #2ecc71; }');
     htmlLines.push('.answer-slot.wrong { border-color: #e94560; color: #e94560; animation: shakeSlot 0.3s; }');
@@ -1269,27 +1465,27 @@ function generateGameHTML(options) {
     htmlLines.push('.splash-screen.hide { opacity: 0; pointer-events: none; }');
     htmlLines.push('.splash-image { width: min(160px, 40vw); height: min(160px, 40vw); object-fit: cover; border-radius: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); }');
     htmlLines.push('.splash-title { color: ' + textColor + '; font-size: clamp(20px, 6vw, 28px); font-weight: bold; text-align: center; padding: 0 20px; }');
-    htmlLines.push('.splash-spinner { width: 34px; height: 34px; border: 4px solid rgba(255,255,255,0.2); border-top-color: ' + btnColor + '; border-radius: 50%; animation: splashSpin 0.8s linear infinite; }');
+    htmlLines.push('.splash-spinner { width: 34px; height: 34px; border: 4px solid rgba(255,255,255,0.2); border-top-color: ' + helpBtnColor + '; border-radius: 50%; animation: splashSpin 0.8s linear infinite; }');
     htmlLines.push('@keyframes splashSpin { to { transform: rotate(360deg); } }');
     htmlLines.push('@keyframes shakeSlot { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }');
     htmlLines.push('.action-row { display: flex; gap: 10px; margin: 10px 0; }');
-    htmlLines.push('.action-btn { flex: 1; background: ' + btnColor + '; border: none; border-radius: 30px; padding: 12px 10px; color: ' + btnTextColor + '; font-size: clamp(13px, 3.6vw, 15px); font-weight: bold; cursor: pointer; transition: 0.1s; }');
-    htmlLines.push('.action-btn-accent { background: ' + pillColor + '; color: ' + pillTextColor + '; }');
+    htmlLines.push('.action-btn { flex: 1; background: ' + helpBtnColor + '; border: none; border-radius: 30px; padding: 12px 10px; color: ' + helpBtnTextColor + '; font-size: clamp(13px, 3.6vw, 15px); font-weight: bold; cursor: pointer; transition: 0.1s; }');
+    htmlLines.push('.action-btn-accent { background: ' + hintsBtnColor + '; color: ' + hintsBtnTextColor + '; }');
     htmlLines.push('.action-btn:active { transform: translateY(2px); }');
     htmlLines.push('.message { text-align: center; margin: 8px 0; font-size: 18px; min-height: 26px; color: ' + textColor + '; }');
-    htmlLines.push('.btn-next { background: ' + btnColor + '; color: ' + btnTextColor + '; border: none; border-radius: 30px; padding: 12px 30px; font-size: 18px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.1s; box-shadow: 0 4px 0 #b8960f; }');
+    htmlLines.push('.btn-next { background: ' + loadMoreBtnColor + '; color: ' + loadMoreBtnTextColor + '; border: none; border-radius: 30px; padding: 12px 30px; font-size: 18px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.1s; box-shadow: 0 4px 0 #b8960f; }');
     htmlLines.push('.btn-next:active { transform: translateY(4px); box-shadow: none; }');
     htmlLines.push('.btn-next:disabled { opacity: 0.4; pointer-events: none; }');
     htmlLines.push('.footer-progress { text-align: center; margin-top: 15px; color: #555; }');
     htmlLines.push('.game-over { text-align: center; padding: 30px 0; }');
-    htmlLines.push('.game-over h2 { color: ' + btnColor + '; font-size: 28px; }');
+    htmlLines.push('.game-over h2 { color: ' + helpBtnColor + '; font-size: 28px; }');
     htmlLines.push('.game-over button { margin-top: 20px; }');
     htmlLines.push('.sound-toggle { background: rgba(255,255,255,0.08); border: none; color: ' + textColor + '; font-size: 22px; cursor: pointer; padding: 6px 14px; border-radius: 30px; }');
-    htmlLines.push('.load-more-btn { background: ' + btnColor + '; color: ' + btnTextColor + '; border: none; border-radius: 30px; padding: 12px 20px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; box-shadow: 0 4px 0 #b8960f; transition: 0.1s; }');
+    htmlLines.push('.load-more-btn { background: ' + loadMoreBtnColor + '; color: ' + loadMoreBtnTextColor + '; border: none; border-radius: 30px; padding: 12px 20px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; box-shadow: 0 4px 0 #b8960f; transition: 0.1s; }');
     htmlLines.push('.load-more-btn:active { transform: translateY(4px); box-shadow: none; }');
     htmlLines.push('.load-more-btn:disabled { opacity: 0.4; pointer-events: none; }');
     htmlLines.push('.ad-banner-slot { width: 100%; max-width: min(460px, 94vw); margin: 12px auto 0; min-height: 50px; }');
-    htmlLines.push('button:focus-visible, .letter-btn:focus-visible { outline: 3px solid ' + btnColor + '; outline-offset: 2px; }');
+    htmlLines.push('button:focus-visible, .letter-btn:focus-visible { outline: 3px solid ' + helpBtnColor + '; outline-offset: 2px; }');
     // --- Модальные окна ---
     htmlLines.push('.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }');
     htmlLines.push('.modal-overlay.open { display: flex; }');
@@ -1306,14 +1502,14 @@ function generateGameHTML(options) {
     htmlLines.push('.level-cell .lock-icon { position: absolute; top: 6px; right: 6px; font-size: 14px; background: rgba(0,0,0,0.5); border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }');
     htmlLines.push('.level-cell .check-icon { position: absolute; top: 4px; right: 4px; background: #2ecc71; color: #fff; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 0 0 2px ' + cardColor + '; }');
     htmlLines.push('.level-cell .play-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }');
-    htmlLines.push('.level-cell .play-btn { background: ' + btnColor + '; color: ' + btnTextColor + '; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 12px; }');
+    htmlLines.push('.level-cell .play-btn { background: ' + levelPillColor + '; color: ' + levelPillTextColor + '; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 12px; }');
     htmlLines.push('.hints-modal { text-align: center; position: relative; }');
     htmlLines.push('.modal-text-close { position: absolute; top: 16px; left: 16px; background: transparent; border: none; color: ' + textColor + '; font-size: 15px; cursor: pointer; text-decoration: underline; }');
-    htmlLines.push('.hints-icon { width: 84px; height: 84px; border-radius: 50%; background: ' + btnColor + '; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 30px auto 20px; }');
+    htmlLines.push('.hints-icon { width: 84px; height: 84px; border-radius: 50%; background: ' + hintsBtnColor + '; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 30px auto 20px; }');
     htmlLines.push('.hint-row { display: flex; justify-content: space-between; align-items: center; width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.15); padding: 14px 4px; color: ' + textColor + '; font-size: clamp(14px, 4vw, 17px); cursor: pointer; text-align: left; }');
     htmlLines.push('.hint-row:last-child { border-bottom: none; }');
     htmlLines.push('.hint-row:disabled { opacity: 0.4; pointer-events: none; }');
-    htmlLines.push('.hint-cost { display: inline-flex; align-items: center; gap: 4px; font-weight: bold; color: ' + btnColor + '; }');
+    htmlLines.push('.hint-cost { display: inline-flex; align-items: center; gap: 4px; font-weight: bold; color: ' + coinBuyBtnColor + '; }');
     htmlLines.push('.settings-row { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; }');
     htmlLines.push('.settings-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; background: rgba(255,255,255,0.06); border: none; color: ' + textColor + '; font-family: inherit; font-size: 16px; padding: 14px 16px; border-radius: 12px; margin: 8px 0; cursor: pointer; text-align: left; }');
     htmlLines.push('.settings-menu-item .settings-icon { display: inline-flex; align-items: center; }');
@@ -1327,7 +1523,7 @@ function generateGameHTML(options) {
     htmlLines.push('.coin-shop-row { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); }');
     htmlLines.push('.coin-shop-item-icon { font-size: 22px; flex: 0 0 auto; }');
     htmlLines.push('.coin-shop-item-label { flex: 1 1 auto; text-align: left; font-weight: bold; color: ' + textColor + '; font-size: 16px; }');
-    htmlLines.push('.coin-buy-btn { background: ' + btnColor + '; color: ' + btnTextColor + '; border: none; padding: 10px 20px; border-radius: 30px; font-weight: bold; font-size: 15px; font-family: inherit; cursor: pointer; white-space: nowrap; }');
+    htmlLines.push('.coin-buy-btn { background: ' + coinBuyBtnColor + '; color: ' + coinBuyBtnTextColor + '; border: none; padding: 10px 20px; border-radius: 30px; font-weight: bold; font-size: 15px; font-family: inherit; cursor: pointer; white-space: nowrap; }');
     htmlLines.push('.coin-buy-btn:disabled { opacity: 0.5; cursor: default; }');
     htmlLines.push('.coin-shop-note { font-size: 12px; color: #999; margin-top: 12px; min-height: 16px; }');
     htmlLines.push('@media (min-width: 900px) {');
@@ -1353,7 +1549,7 @@ function generateGameHTML(options) {
     if (adsEnabled && (adsBannerBlockId || adsInterstitialBlockId)) {
         htmlLines.push('<script src="https://yandex.ru/ads/system/context.js" async>' + '<' + '/script>');
     }
-    if (coinShopEnabled) {
+    if (needsYandexSDK) {
         htmlLines.push('<script src="https://yandex.ru/games/sdk/v2">' + '<' + '/script>');
     }
     htmlLines.push('</head>');
@@ -1443,7 +1639,7 @@ function generateGameHTML(options) {
             htmlLines.push('<div class="coin-shop-row">');
             htmlLines.push('<span class="coin-shop-item-icon">' + COIN_ICON_SVG + '</span>');
             htmlLines.push('<span class="coin-shop-item-label">+' + pkg.coins + T.coinsUnit + '</span>');
-            htmlLines.push('<button class="coin-buy-btn" data-id="' + pkg.id + '" data-coins="' + pkg.coins + '">' + (pkg.priceLabel || '—') + '</button>');
+            htmlLines.push('<button class="coin-buy-btn" data-id="' + pkg.id + '" data-coins="' + pkg.coins + '"><span class="btn-label">' + (pkg.priceLabel || '—') + '</span></button>');
             htmlLines.push('</div>');
         });
         htmlLines.push('</div>');
@@ -1469,15 +1665,22 @@ function generateGameHTML(options) {
     htmlLines.push('const ADS_INTERSTITIAL_EVERY = ' + adsInterstitialEvery + ';');
 
     // Код SoundFX
+    htmlLines.push('const CUSTOM_SOUNDS = ' + JSON.stringify(customSounds || {}) + ';');
     htmlLines.push('class SoundFX {');
     htmlLines.push('constructor() { this.enabled = ' + soundEnabled + '; this.ctx = null; }');
     htmlLines.push('init() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } }');
     htmlLines.push('playTone(freq, duration, type=\'sine\', volume=0.2) { if (!this.enabled || !this.ctx) return; try { const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain(); osc.type = type; osc.frequency.value = freq; gain.gain.setValueAtTime(volume, this.ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration); osc.connect(gain); gain.connect(this.ctx.destination); osc.start(this.ctx.currentTime); osc.stop(this.ctx.currentTime + duration); } catch (e) {} }');
-    htmlLines.push('correct() { this.playTone(523, 0.15, \'sine\', 0.3); }');
-    htmlLines.push('wrong() { this.playTone(300, 0.25, \'sawtooth\', 0.2); }');
-    htmlLines.push('levelComplete() { this.playTone(523, 0.15, \'sine\', 0.3); setTimeout(() => this.playTone(659, 0.15, \'sine\', 0.3), 150); setTimeout(() => this.playTone(784, 0.2, \'sine\', 0.3), 300); }');
-    htmlLines.push('hint() { this.playTone(600, 0.1, \'sine\', 0.2); }');
-    htmlLines.push('gameOver() { this.playTone(523, 0.2, \'sine\', 0.3); this.playTone(659, 0.2, \'sine\', 0.3); this.playTone(784, 0.3, \'sine\', 0.3); }');
+    htmlLines.push('playCustom(key) { if (!this.enabled) return false; const url = CUSTOM_SOUNDS[key]; if (!url) return false; try { const a = new Audio(url); a.play().catch(() => {}); } catch (e) {} return true; }');
+    htmlLines.push('letterClick() { if (this.playCustom(\'letterClick\')) return; this.playTone(700, 0.06, \'square\', 0.15); }');
+    htmlLines.push('letterRemove() { if (this.playCustom(\'letterRemove\')) return; this.playTone(400, 0.08, \'square\', 0.12); }');
+    htmlLines.push('correct() { if (this.playCustom(\'correct\')) return; this.playTone(523, 0.15, \'sine\', 0.3); }');
+    htmlLines.push('wrong() { if (this.playCustom(\'wrong\')) return; this.playTone(300, 0.25, \'sawtooth\', 0.2); }');
+    htmlLines.push('levelComplete() { if (this.playCustom(\'correct\')) return; this.playTone(523, 0.15, \'sine\', 0.3); setTimeout(() => this.playTone(659, 0.15, \'sine\', 0.3), 150); setTimeout(() => this.playTone(784, 0.2, \'sine\', 0.3), 300); }');
+    htmlLines.push('hint() { if (this.playCustom(\'hint\')) return; this.playTone(600, 0.1, \'sine\', 0.2); }');
+    htmlLines.push('newLevel() { if (this.playCustom(\'newLevel\')) return; this.playTone(440, 0.1, \'sine\', 0.2); setTimeout(() => this.playTone(554, 0.15, \'sine\', 0.2), 100); }');
+    htmlLines.push('menuOpen() { if (this.playCustom(\'menuOpen\')) return; this.playTone(800, 0.05, \'sine\', 0.1); }');
+    htmlLines.push('coinPurchase() { if (this.playCustom(\'coinPurchase\')) return; this.playTone(880, 0.08, \'sine\', 0.25); setTimeout(() => this.playTone(1046, 0.08, \'sine\', 0.25), 80); setTimeout(() => this.playTone(1318, 0.12, \'sine\', 0.25), 160); }');
+    htmlLines.push('gameOver() { if (this.playCustom(\'gameOver\')) return; this.playTone(523, 0.2, \'sine\', 0.3); this.playTone(659, 0.2, \'sine\', 0.3); this.playTone(784, 0.3, \'sine\', 0.3); }');
     htmlLines.push('toggle() { this.enabled = !this.enabled; const lbl = document.getElementById(\'menuSoundLabel\'); if (lbl) lbl.textContent = this.enabled ? ' + J(T.soundOn) + ' : ' + J(T.soundOff) + '; return this.enabled; }');
     htmlLines.push('}');
     htmlLines.push('const sound = new SoundFX();');
@@ -1511,6 +1714,7 @@ function generateGameHTML(options) {
     htmlLines.push('const progressText = document.getElementById(\'progressText\');');
     htmlLines.push('const menuSoundBtn = document.getElementById(\'menuSoundBtn\');');
     htmlLines.push('const loadMoreBtn = document.getElementById(\'loadMoreBtn\');');
+    htmlLines.push('function setLoadMoreText(t) { const lbl = loadMoreBtn.querySelector(\'.btn-label\'); if (lbl) lbl.textContent = t; }');
     htmlLines.push('');
     htmlLines.push('const menuBtn = document.getElementById(\'menuBtn\');');
     htmlLines.push('const levelPillBtn = document.getElementById(\'levelPillBtn\');');
@@ -1528,86 +1732,115 @@ function generateGameHTML(options) {
     htmlLines.push('document.querySelectorAll(\'.modal-overlay\').forEach(ov => {');
     htmlLines.push('ov.addEventListener(\'click\', (e) => { if (e.target === ov) closeModal(ov); });');
     htmlLines.push('});');
-    htmlLines.push('menuBtn.addEventListener(\'click\', () => openModal(settingsModalOverlay));');
+    htmlLines.push('menuBtn.addEventListener(\'click\', () => { sound.init(); sound.menuOpen(); openModal(settingsModalOverlay); });');
     htmlLines.push('document.getElementById(\'settingsModalClose\').addEventListener(\'click\', () => closeModal(settingsModalOverlay));');
-    htmlLines.push('levelPillBtn.addEventListener(\'click\', () => { openModal(levelModalOverlay); buildLevelGrid(); });');
+    htmlLines.push('levelPillBtn.addEventListener(\'click\', () => { sound.init(); sound.menuOpen(); openModal(levelModalOverlay); buildLevelGrid(); });');
     htmlLines.push('document.getElementById(\'levelModalClose1\').addEventListener(\'click\', () => closeModal(levelModalOverlay));');
     htmlLines.push('document.getElementById(\'levelModalClose2\').addEventListener(\'click\', () => closeModal(levelModalOverlay));');
-    htmlLines.push('hintsBtn.addEventListener(\'click\', () => openModal(hintsModalOverlay));');
+    htmlLines.push('hintsBtn.addEventListener(\'click\', () => { sound.init(); sound.menuOpen(); openModal(hintsModalOverlay); });');
     htmlLines.push('document.getElementById(\'hintsModalClose\').addEventListener(\'click\', () => closeModal(hintsModalOverlay));');
-    if (coinShopEnabled) {
-        htmlLines.push('const coinShopModalOverlay = document.getElementById(\'coinShopModalOverlay\');');
-        htmlLines.push('coinsPillBtn.addEventListener(\'click\', () => openModal(coinShopModalOverlay));');
-        htmlLines.push('document.getElementById(\'menuCoinsBtn\').addEventListener(\'click\', () => { closeModal(settingsModalOverlay); openModal(coinShopModalOverlay); });');
-        htmlLines.push('document.getElementById(\'coinShopBack\').addEventListener(\'click\', () => closeModal(coinShopModalOverlay));');
-        htmlLines.push('document.getElementById(\'coinShopClose\').addEventListener(\'click\', () => closeModal(coinShopModalOverlay));');
+    if (needsYandexSDK) {
+        if (coinShopEnabled) {
+            htmlLines.push('const coinShopModalOverlay = document.getElementById(\'coinShopModalOverlay\');');
+            htmlLines.push('coinsPillBtn.addEventListener(\'click\', () => openModal(coinShopModalOverlay));');
+            htmlLines.push('document.getElementById(\'menuCoinsBtn\').addEventListener(\'click\', () => { closeModal(settingsModalOverlay); openModal(coinShopModalOverlay); });');
+            htmlLines.push('document.getElementById(\'coinShopBack\').addEventListener(\'click\', () => closeModal(coinShopModalOverlay));');
+            htmlLines.push('document.getElementById(\'coinShopClose\').addEventListener(\'click\', () => closeModal(coinShopModalOverlay));');
+        }
         htmlLines.push('');
-        htmlLines.push('// ===== Яндекс Игры SDK: покупки монет =====');
-        htmlLines.push('const COIN_PACKAGES = ' + JSON.stringify(safeCoinPackages.map(p => ({ id: p.id, coins: p.coins }))) + ';');
+        htmlLines.push('// ===== Яндекс Игры SDK =====');
+        if (coinShopEnabled) {
+            htmlLines.push('const COIN_PACKAGES = ' + JSON.stringify(safeCoinPackages.map(p => ({ id: p.id, coins: p.coins }))) + ';');
+            htmlLines.push('const coinShopNote = document.getElementById(\'coinShopNote\');');
+        }
         htmlLines.push('let ysdk = null;');
         htmlLines.push('let yaPayments = null;');
-        htmlLines.push('const coinShopNote = document.getElementById(\'coinShopNote\');');
+        htmlLines.push('let yaAdv = null;');
+        htmlLines.push('let levelsSinceAd = 0;');
         htmlLines.push('');
         htmlLines.push('function initYandexSDK() {');
         htmlLines.push('if (typeof YaGames === \'undefined\') {');
-        htmlLines.push('if (coinShopNote) coinShopNote.textContent = ' + J(T.purchaseOnlyYandex) + ';');
+        if (coinShopEnabled) {
+            htmlLines.push('if (coinShopNote) coinShopNote.textContent = ' + J(T.purchaseOnlyYandex) + ';');
+        }
         htmlLines.push('return;');
         htmlLines.push('}');
         htmlLines.push('YaGames.init().then(sdk => {');
         htmlLines.push('ysdk = sdk;');
-        htmlLines.push('return sdk.getPayments({ signed: true });');
+        htmlLines.push('yaAdv = sdk.adv;');
+        if (coinShopEnabled) {
+            htmlLines.push('return sdk.getPayments({ signed: true });');
+        }
         htmlLines.push('}).then(payments => {');
-        htmlLines.push('yaPayments = payments;');
-        htmlLines.push('processUnfinishedPurchases();');
-        htmlLines.push('refreshCatalogPrices();');
-        htmlLines.push('}).catch(err => { console.log(\'Yandex SDK init error:\', err); if (coinShopNote) coinShopNote.textContent = ' + J(T.yandexInitFailed) + '; });');
+        if (coinShopEnabled) {
+            htmlLines.push('yaPayments = payments;');
+            htmlLines.push('processUnfinishedPurchases();');
+            htmlLines.push('refreshCatalogPrices();');
+        }
+        htmlLines.push('}).catch(err => { console.log(\'Yandex SDK init error:\', err);' + (coinShopEnabled ? ' if (coinShopNote) coinShopNote.textContent = ' + J(T.yandexInitFailed) + ';' : '') + ' });');
         htmlLines.push('}');
         htmlLines.push('');
-        htmlLines.push('function processUnfinishedPurchases() {');
-        htmlLines.push('if (!yaPayments) return;');
-        htmlLines.push('yaPayments.getPurchases().then(result => {');
-        htmlLines.push('const purchases = (result && result.purchases) || result || [];');
-        htmlLines.push('purchases.forEach(purchase => {');
-        htmlLines.push('const pack = COIN_PACKAGES.find(p => p.id === purchase.productID);');
-        htmlLines.push('if (pack) { coins += pack.coins; updateCoins(); updateCoinShopBalance(); }');
-        htmlLines.push('yaPayments.consumePurchase(purchase.purchaseToken).catch(err => console.log(\'consumePurchase error:\', err));');
-        htmlLines.push('});');
-        htmlLines.push('}).catch(err => console.log(\'getPurchases error:\', err));');
-        htmlLines.push('}');
-        htmlLines.push('');
-        htmlLines.push('function refreshCatalogPrices() {');
-        htmlLines.push('if (!yaPayments) return;');
-        htmlLines.push('yaPayments.getCatalog().then(catalog => {');
-        htmlLines.push('catalog.forEach(item => {');
-        htmlLines.push('const btn = document.querySelector(\'.coin-buy-btn[data-id="\' + item.id + \'"]\');');
-        htmlLines.push('if (btn && item.price) btn.textContent = item.price;');
-        htmlLines.push('});');
-        htmlLines.push('}).catch(err => console.log(\'getCatalog error:\', err));');
-        htmlLines.push('}');
-        htmlLines.push('');
-        htmlLines.push('function updateCoinShopBalance() {');
-        htmlLines.push('const el = document.getElementById(\'coinShopBalance\');');
-        htmlLines.push('if (el) el.textContent = coins;');
-        htmlLines.push('}');
-        htmlLines.push('');
-        htmlLines.push('function buyCoinPackage(productId, btn) {');
-        htmlLines.push('if (!yaPayments) { alert(' + J(T.purchaseOnlyYandex) + '); return; }');
-        htmlLines.push('if (btn) btn.disabled = true;');
-        htmlLines.push('yaPayments.purchase({ id: productId }).then(purchase => {');
-        htmlLines.push('const pack = COIN_PACKAGES.find(p => p.id === productId);');
-        htmlLines.push('if (pack) { coins += pack.coins; updateCoins(); updateCoinShopBalance(); }');
-        htmlLines.push('return yaPayments.consumePurchase(purchase.purchaseToken);');
-        htmlLines.push('}).catch(err => {');
-        htmlLines.push('if (!err || err.code !== \'PURCHASE_CANCELLED\') alert(' + J(T.purchaseFailed) + ');');
-        htmlLines.push('}).finally(() => { if (btn) btn.disabled = false; });');
-        htmlLines.push('}');
-        htmlLines.push('');
-        htmlLines.push('document.querySelectorAll(\'.coin-buy-btn\').forEach(btn => {');
-        htmlLines.push('btn.addEventListener(\'click\', () => buyCoinPackage(btn.dataset.id, btn));');
-        htmlLines.push('});');
-        htmlLines.push('document.getElementById(\'coinShopModalOverlay\').addEventListener(\'click\', (e) => { if (e.target.id === \'coinShopModalOverlay\') updateCoinShopBalance(); });');
-        htmlLines.push('coinsPillBtn.addEventListener(\'click\', updateCoinShopBalance);');
-        htmlLines.push('document.getElementById(\'menuCoinsBtn\').addEventListener(\'click\', updateCoinShopBalance);');
+        if (platformAdsEnabled) {
+            htmlLines.push('function maybeShowPlatformAd(callback) {');
+            htmlLines.push('if (!yaAdv) { callback(); return; }');
+            htmlLines.push('levelsSinceAd++;');
+            htmlLines.push('if (levelsSinceAd % ' + platformAdsInterstitialEvery + ' !== 0) { callback(); return; }');
+            htmlLines.push('let done = false;');
+            htmlLines.push('const proceed = () => { if (done) return; done = true; callback(); };');
+            htmlLines.push('try {');
+            htmlLines.push('yaAdv.showFullscreenAdv({ callbacks: { onClose: proceed, onError: proceed, onOffline: proceed } });');
+            htmlLines.push('} catch (e) { proceed(); }');
+            htmlLines.push('setTimeout(proceed, 6000);');
+            htmlLines.push('}');
+            htmlLines.push('');
+        }
+        if (coinShopEnabled) {
+            htmlLines.push('function processUnfinishedPurchases() {');
+            htmlLines.push('if (!yaPayments) return;');
+            htmlLines.push('yaPayments.getPurchases().then(result => {');
+            htmlLines.push('const purchases = (result && result.purchases) || result || [];');
+            htmlLines.push('purchases.forEach(purchase => {');
+            htmlLines.push('const pack = COIN_PACKAGES.find(p => p.id === purchase.productID);');
+            htmlLines.push('if (pack) { coins += pack.coins; updateCoins(); updateCoinShopBalance(); }');
+            htmlLines.push('yaPayments.consumePurchase(purchase.purchaseToken).catch(err => console.log(\'consumePurchase error:\', err));');
+            htmlLines.push('});');
+            htmlLines.push('}).catch(err => console.log(\'getPurchases error:\', err));');
+            htmlLines.push('}');
+            htmlLines.push('');
+            htmlLines.push('function refreshCatalogPrices() {');
+            htmlLines.push('if (!yaPayments) return;');
+            htmlLines.push('yaPayments.getCatalog().then(catalog => {');
+            htmlLines.push('catalog.forEach(item => {');
+            htmlLines.push('const btn = document.querySelector(\'.coin-buy-btn[data-id="\' + item.id + \'"]\');');
+            htmlLines.push('if (btn) { const lbl = btn.querySelector(\'.btn-label\'); if (lbl && item.price) lbl.textContent = item.price; }');
+            htmlLines.push('});');
+            htmlLines.push('}).catch(err => console.log(\'getCatalog error:\', err));');
+            htmlLines.push('}');
+            htmlLines.push('');
+            htmlLines.push('function updateCoinShopBalance() {');
+            htmlLines.push('const el = document.getElementById(\'coinShopBalance\');');
+            htmlLines.push('if (el) el.textContent = coins;');
+            htmlLines.push('}');
+            htmlLines.push('');
+            htmlLines.push('function buyCoinPackage(productId, btn) {');
+            htmlLines.push('if (!yaPayments) { alert(' + J(T.purchaseOnlyYandex) + '); return; }');
+            htmlLines.push('if (btn) btn.disabled = true;');
+            htmlLines.push('yaPayments.purchase({ id: productId }).then(purchase => {');
+            htmlLines.push('const pack = COIN_PACKAGES.find(p => p.id === productId);');
+            htmlLines.push('if (pack) { coins += pack.coins; updateCoins(); updateCoinShopBalance(); sound.coinPurchase(); }');
+            htmlLines.push('return yaPayments.consumePurchase(purchase.purchaseToken);');
+            htmlLines.push('}).catch(err => {');
+            htmlLines.push('if (!err || err.code !== \'PURCHASE_CANCELLED\') alert(' + J(T.purchaseFailed) + ');');
+            htmlLines.push('}).finally(() => { if (btn) btn.disabled = false; });');
+            htmlLines.push('}');
+            htmlLines.push('');
+            htmlLines.push('document.querySelectorAll(\'.coin-buy-btn\').forEach(btn => {');
+            htmlLines.push('btn.addEventListener(\'click\', () => buyCoinPackage(btn.dataset.id, btn));');
+            htmlLines.push('});');
+            htmlLines.push('document.getElementById(\'coinShopModalOverlay\').addEventListener(\'click\', (e) => { if (e.target.id === \'coinShopModalOverlay\') updateCoinShopBalance(); });');
+            htmlLines.push('coinsPillBtn.addEventListener(\'click\', updateCoinShopBalance);');
+            htmlLines.push('document.getElementById(\'menuCoinsBtn\').addEventListener(\'click\', updateCoinShopBalance);');
+        }
     }
     htmlLines.push('');
     htmlLines.push('function progressStorageKey() {');
@@ -1719,7 +1952,7 @@ function generateGameHTML(options) {
     htmlLines.push('gameArea.style.display = \'block\';');
     htmlLines.push('loadMoreBtn.style.display = \'none\';');
     htmlLines.push('loadMoreBtn.disabled = false;');
-    htmlLines.push('loadMoreBtn.textContent = ' + J(T.loadMore) + ';');
+    htmlLines.push('setLoadMoreText(' + J(T.loadMore) + ');');
     htmlLines.push('totalLevels.textContent = allLevels.length;');
     htmlLines.push('const resumeLevel = allLevels.length > 0 ? Math.min(completedLevels.length, allLevels.length - 1) : 0;');
     htmlLines.push('if (allLevels.length === 0) { loadMoreLevels(true); } else { loadLevel(resumeLevel); }');
@@ -1727,10 +1960,10 @@ function generateGameHTML(options) {
     htmlLines.push('');
     htmlLines.push('async function loadMoreLevels(force = false) {');
     htmlLines.push('if (isLoading || !LEVELS_API_URL) return;');
-    htmlLines.push('if (!hasMoreLevels && !force) { loadMoreBtn.textContent = ' + J(T.allLoaded) + '; loadMoreBtn.disabled = true; return; }');
+    htmlLines.push('if (!hasMoreLevels && !force) { setLoadMoreText(' + J(T.allLoaded) + '); loadMoreBtn.disabled = true; return; }');
     htmlLines.push('isLoading = true;');
     htmlLines.push('loadMoreBtn.disabled = true;');
-    htmlLines.push('loadMoreBtn.textContent = ' + J(T.loadingMore) + ';');
+    htmlLines.push('setLoadMoreText(' + J(T.loadingMore) + ');');
     htmlLines.push('try {');
     htmlLines.push('const url = `${LEVELS_API_URL}?page=${currentPage}&limit=${BATCH_SIZE}`;');
     htmlLines.push('const response = await fetch(url);');
@@ -1738,7 +1971,7 @@ function generateGameHTML(options) {
     htmlLines.push('const newLevels = await response.json();');
     htmlLines.push('if (!Array.isArray(newLevels) || newLevels.length === 0) {');
     htmlLines.push('hasMoreLevels = false;');
-    htmlLines.push('loadMoreBtn.textContent = ' + J(T.allLoaded) + ';');
+    htmlLines.push('setLoadMoreText(' + J(T.allLoaded) + ');');
     htmlLines.push('loadMoreBtn.disabled = true;');
     htmlLines.push('isLoading = false;');
     htmlLines.push('return;');
@@ -1749,12 +1982,12 @@ function generateGameHTML(options) {
     htmlLines.push('if (isFirstLoad) { isFirstLoad = false; loadLevel(0); } else {');
     htmlLines.push('if (currentLevel >= allLevels.length - 1) { loadLevel(currentLevel + 1); } else { loadMoreBtn.style.display = \'none\'; }');
     htmlLines.push('}');
-    htmlLines.push('loadMoreBtn.textContent = ' + J(T.loadMore) + ';');
+    htmlLines.push('setLoadMoreText(' + J(T.loadMore) + ');');
     htmlLines.push('loadMoreBtn.disabled = false;');
     htmlLines.push('isLoading = false;');
     htmlLines.push('} catch (e) {');
     htmlLines.push('alert(' + J(T.loadMoreFailed) + ');');
-    htmlLines.push('loadMoreBtn.textContent = ' + J(T.retryLoad) + ';');
+    htmlLines.push('setLoadMoreText(' + J(T.retryLoad) + ');');
     htmlLines.push('loadMoreBtn.disabled = false;');
     htmlLines.push('isLoading = false;');
     htmlLines.push('}');
@@ -1783,6 +2016,7 @@ function generateGameHTML(options) {
     htmlLines.push('levelImage.onerror = () => { levelImage.style.display = \'none\'; };');
     htmlLines.push('levelImage.onload = () => { levelImage.style.display = \'block\'; };');
     htmlLines.push('if (!level.image) levelImage.style.display = \'none\';');
+    htmlLines.push('sound.newLevel();');
     htmlLines.push('generateLetters();');
     htmlLines.push('updateUI();');
     htmlLines.push('updateCoins();');
@@ -1844,6 +2078,7 @@ function generateGameHTML(options) {
     htmlLines.push('sound.init();');
     htmlLines.push('tile.used = true;');
     htmlLines.push('answerSlots[emptySlotIndex] = { letter: tile.letter, tileIndex: tileIndex, isSpace: false, viaHint: false };');
+    htmlLines.push('sound.letterClick();');
     htmlLines.push('updateUI();');
     htmlLines.push('checkAnswerIfFull();');
     htmlLines.push('}');
@@ -1856,6 +2091,7 @@ function generateGameHTML(options) {
     htmlLines.push('if (tile) tile.used = false;');
     htmlLines.push('answerSlots[slotIndex] = { letter: null, tileIndex: null, isSpace: false, viaHint: false };');
     htmlLines.push('sound.init();');
+    htmlLines.push('sound.letterRemove();');
     htmlLines.push('updateUI();');
     htmlLines.push('}');
     htmlLines.push('');
@@ -1899,7 +2135,11 @@ function generateGameHTML(options) {
     htmlLines.push('if (nextBtn.disabled) return;');
     htmlLines.push('clearTimeout(autoAdvanceTimer);');
     htmlLines.push('nextBtn.disabled = true;');
-    htmlLines.push('maybeShowInterstitial(() => { currentLevel++; loadLevel(currentLevel); });');
+    if (platformAdsEnabled) {
+        htmlLines.push('maybeShowInterstitial(() => { maybeShowPlatformAd(() => { currentLevel++; loadLevel(currentLevel); }); });');
+    } else {
+        htmlLines.push('maybeShowInterstitial(() => { currentLevel++; loadLevel(currentLevel); });');
+    }
     htmlLines.push('}');
     htmlLines.push('');
     htmlLines.push('function updateCoins() { coinDisplay.textContent = coins; saveProgress(); }');
@@ -2010,7 +2250,7 @@ function generateGameHTML(options) {
     htmlLines.push('}');
     htmlLines.push('');
     htmlLines.push('initAds();');
-    if (coinShopEnabled) {
+    if (needsYandexSDK) {
         htmlLines.push('initYandexSDK();');
     }
     htmlLines.push('initGame();');
@@ -2023,12 +2263,20 @@ function generateGameHTML(options) {
         htmlLines.push('(function() {');
         htmlLines.push('const ROLE_MAP = [');
         htmlLines.push('{ sel: \'.letter-btn .btn-label\', role: \'letterTextColor\' },');
-        htmlLines.push('{ sel: \'.level-pill .btn-label, .coins-pill .btn-label\', role: \'pillTextColor\' },');
-        htmlLines.push('{ sel: \'.action-btn .btn-label, .coin-buy-btn .btn-label, .load-more-btn .btn-label\', role: \'btnTextColor\' },');
+        htmlLines.push('{ sel: \'.level-pill .btn-label\', role: \'levelPillTextColor\' },');
+        htmlLines.push('{ sel: \'.coins-pill .btn-label\', role: \'coinsPillTextColor\' },');
+        htmlLines.push('{ sel: \'.action-btn-accent .btn-label\', role: \'hintsBtnTextColor\' },');
+        htmlLines.push('{ sel: \'.action-btn .btn-label\', role: \'helpBtnTextColor\' },');
+        htmlLines.push('{ sel: \'.coin-buy-btn .btn-label\', role: \'coinBuyBtnTextColor\' },');
+        htmlLines.push('{ sel: \'.load-more-btn .btn-label\', role: \'loadMoreBtnTextColor\' },');
         htmlLines.push('{ sel: \'.letter-btn\', role: \'letterBtnColor\' },');
-        htmlLines.push('{ sel: \'.answer-slot\', role: \'btnColor\' },');
-        htmlLines.push('{ sel: \'.coin-buy-btn, .action-btn, .load-more-btn\', role: \'btnColor\' },');
-        htmlLines.push('{ sel: \'.level-pill, .coins-pill\', role: \'pillColor\' },');
+        htmlLines.push('{ sel: \'.answer-slot\', role: \'answerSlotColor\' },');
+        htmlLines.push('{ sel: \'.level-pill\', role: \'levelPillColor\' },');
+        htmlLines.push('{ sel: \'.coins-pill\', role: \'coinsPillColor\' },');
+        htmlLines.push('{ sel: \'.action-btn-accent\', role: \'hintsBtnColor\' },');
+        htmlLines.push('{ sel: \'.action-btn\', role: \'helpBtnColor\' },');
+        htmlLines.push('{ sel: \'.coin-buy-btn\', role: \'coinBuyBtnColor\' },');
+        htmlLines.push('{ sel: \'.load-more-btn\', role: \'loadMoreBtnColor\' },');
         htmlLines.push('{ sel: \'.icon-btn, .hint-row, .settings-menu-item\', role: \'textColor\' },');
         htmlLines.push('{ sel: \'.modal-box, .game-container\', role: \'cardColor\' },');
         htmlLines.push('{ sel: \'h2, .message, .footer-progress, .modal-header h3, .coin-shop-item-label\', role: \'textColor\' },');
@@ -2262,12 +2510,17 @@ window.addEventListener('message', (e) => {
     const role = e.data.role;
     const field = document.querySelector('.color-field[data-target="' + role + '"]');
     if (!field) return;
-    if (field.scrollIntoView) field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (field.scrollIntoView) field.scrollIntoView({ behavior: 'auto', block: 'center' });
     field.classList.add('color-field-highlight');
     setTimeout(() => field.classList.remove('color-field-highlight'), 1200);
     const nativeInput = document.getElementById(role);
-    if (nativeInput && nativeInput.showPicker) { try { nativeInput.showPicker(); } catch (err) { nativeInput.click(); } }
-    else if (nativeInput) nativeInput.click();
+    // Открываем нативную палитру ПОСЛЕ того, как скролл (мгновенный) применился и браузер пересчитал раскладку
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            if (nativeInput && nativeInput.showPicker) { try { nativeInput.showPicker(); } catch (err) { nativeInput.click(); } }
+            else if (nativeInput) nativeInput.click();
+        });
+    });
 });
 
 // ============================================================
@@ -2276,6 +2529,7 @@ window.addEventListener('message', (e) => {
 loadProjectFromStorage();
 renderLevelList();
 renderCoinPackages();
+renderSoundsList();
 
 // ============================================================
 // 9. Выбор языка игры (обязателен до создания уровней)
